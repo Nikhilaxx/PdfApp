@@ -1,0 +1,59 @@
+import React, { useEffect, useState } from "react";
+import {
+  SafeAreaView,
+  StyleSheet,
+  Button,
+  Alert,
+} from "react-native";
+import NutrientView from "@nutrient-sdk/react-native";
+import { NativeModules } from "react-native";
+
+const Nutrient = NativeModules.Nutrient;
+const BACKEND_URL = "http://192.168.8.150:3000";
+
+export default function App() {
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    Nutrient.setLicenseKey(
+      "f5uj2tiBZF14flTIi6nNXxgpFzWgM1QTBfIYXZsH-PjThfktcnwrIfvvt4M2jc0jQ0IALLd4p4WGF_LCo3CKrIm3i6E9nxlyYeSIUbQJSjAQKrR22uOdU2CDcCVhYyaS0258AlzRFb4p1N06XvGr01mN5lwoIKtZ5penJJKhklCpVlG_o9YEgVWfRw7Et-2vpHq4a1AfjZHAGfFyhtFdjtoeADNJBHEzTK94U8M61e9IWZ3HMQ8eeinfmxDOcMIFX-lze5ZIFkhifkGj209OytXvV4JDb_LNwvG0IWGqsxKKNSj13LJZ9NDRJNGOESVhLlyXjDrraTVxled1yf8pulCRPiGPWAm-JCQ0TcOocfjNNFnKBtVU9wGTcIGYSW25WWN1la8cJpLBnACPvljo8N9JJFSbMpLphBeq4OQbUtB7fSF_8Qxl1_DjLKwdaTTaiyaRbx6MMUqScFAL3GVJ1kr2_okc5V6oKahrRmdQ4eGJBP2xD7VeJgrFIlPLeKspgEvrRf7NWR254Ok34BIngdaZZTEFZWrYsSl8N1s0WonF3_F_M32W9b9q5Hw6qz7jC0KMgOylntL7FhrvdUySwv8tDM3clFZ8TeC2_BWi1OiFy7DHqqxEXrCZJYlDqPWc9hn4hQqvxwqQQgnvmM_btA=="
+    );
+  }, []);
+
+  const loadExcelFromBackend = async () => {
+
+    try {
+      const response = await fetch(`${BACKEND_URL}/convert`);
+      const result = await response.json();
+
+      if (result.success) {
+        setPdfUrl(result.pdfUrl);
+      } else {
+        Alert.alert("Error", "Conversion failed");
+      }
+    } catch (err) {
+      Alert.alert("Error", "Backend not reachable");
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+
+      {!pdfUrl && (
+        <Button title="Open " onPress={loadExcelFromBackend} />
+      )}
+
+      {pdfUrl && (
+        <NutrientView
+          document={pdfUrl}
+          style={styles.viewer}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  viewer: { flex: 1 },
+});
